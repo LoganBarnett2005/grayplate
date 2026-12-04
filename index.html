@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grayplate — prompt tools for consistent AI video</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect fill='%23161616' width='64' height='64'/><rect fill='%23c9a227' x='8' y='14' width='14' height='36'/><rect fill='%23e8e2d6' x='26' y='14' width='14' height='36'/><rect fill='%237a8b7a' x='44' y='14' width='14' height='36'/></svg>" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <strong>Grayplate</strong>
+          <span>Prompt tools for Higgsfield-style workflows</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <button type="button" class="nav-btn is-active" data-view="generator">Prompt Generator</button>
+        <button type="button" class="nav-btn" data-view="sheet">Sheet Maker</button>
+        <button type="button" class="nav-btn" data-view="filmmaker">AI Filmmaker</button>
+        <button type="button" class="nav-btn" data-view="doctor">Generation Doctor</button>
+        <button type="button" class="nav-btn" data-view="library">Prompt Library</button>
+        <button type="button" class="nav-btn" data-view="settings">Settings</button>
+      </nav>
+      <p class="sidebar-note">Works entirely in your browser. An API key is optional. Nothing is uploaded unless you turn on Enhance and click generate.</p>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="view-title">Prompt Generator</h1>
+          <p id="view-lede" class="lede">Turn a plain idea into a structured image or video prompt you can paste into Higgsfield.</p>
+        </div>
+        <div class="top-actions">
+          <span id="mode-pill" class="pill">Template mode</span>
+        </div>
+      </header>
+
+      <!-- GENERATOR -->
+      <section id="view-generator" class="view is-visible">
+        <div class="grid">
+          <form id="form-generator" class="panel form">
+            <label>Idea
+              <textarea name="idea" rows="5" required placeholder="A night-shift florist closes up a narrow shop while a thunderstorm hits the street outside. She locks the door, then notices a single paper lantern still lit in the window."></textarea>
+            </label>
+            <div class="row">
+              <label>Output
+                <select name="output">
+                  <option value="video">Video</option>
+                  <option value="image">Image (single moment)</option>
+                </select>
+              </label>
+              <label>Model
+                <select name="model">
+                  <option>Seedance 2.5</option>
+                  <option>Seedance 2.0</option>
+                  <option>Cinema Studio</option>
+                  <option>Kling 3.0</option>
+                  <option>MiniMax H3</option>
+                  <option>Wan 3.0</option>
+                  <option>GPT Image 2</option>
+                  <option>GPT Image 2.5</option>
+                  <option>Nano Banana Pro</option>
+                  <option>Soul 2.0</option>
+                  <option>Auto / unspecified</option>
+                </select>
+              </label>
+            </div>
+            <div class="row">
+              <label>Style
+                <select name="style">
+                  <option value="photoreal">Photoreal / live action</option>
+                  <option value="cinematic">Cinematic drama</option>
+                  <option value="documentary">Documentary / handheld</option>
+                  <option value="anime">Anime</option>
+                  <option value="cartoon">Cartoon / 2D animation</option>
+                  <option value="stopmotion">Stop-motion / tactile</option>
+                  <option value="product">Product / commercial</option>
+                </select>
+              </label>
+              <label>Aspect ratio
+                <select name="aspect">
+                  <option>16:9</option>
+                  <option>21:9</option>
+                  <option>9:16</option>
+                  <option>4:3</option>
+                  <option>3:4</option>
+                  <option>1:1</option>
+                </select>
+              </label>
+              <label>Duration (video)
+                <select name="duration">
+                  <option>5</option>
+                  <option>8</option>
+                  <option selected>10</option>
+                  <option>12</option>
+                  <option>15</option>
+                  <option>19</option>
+                  <option>20</option>
+                  <option>30</option>
+                </select>
+              </label>
+            </div>
+            <label>Reference tags (optional)
+              <input name="refs" type="text" placeholder="@mira_florist, @shop_interior, @paper_lantern" />
+            </label>
+            <label>Dialogue (optional, one line per speaker)
+              <textarea name="dialogue" rows="3" placeholder='Mira: "Leave it. Someone might still need the light."'></textarea>
+            </label>
+            <label>Must keep / must avoid (optional)
+              <input name="constraints" type="text" placeholder="Keep the red apron. No on-screen text. No extra customers." />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn primary">Build prompt</button>
+              <button type="button" class="btn ghost" id="gen-enhance" hidden>Enhance with API</button>
+            </div>
+          </form>
+          <div class="panel output-wrap">
+            <div class="output-toolbar">
+              <span>Prompt</span>
+              <div>
+                <button type="button" class="btn small" data-copy="out-generator">Copy</button>
+                <button type="button" class="btn small ghost" data-save="out-generator">Save to library</button>
+              </div>
+            </div>
+            <pre id="out-generator" class="output" tabindex="0">Fill in an idea and click Build prompt.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHEET MAKER -->
+      <section id="view-sheet" class="view">
+        <div class="grid">
+          <form id="form-sheet" class="panel form">
+            <div class="row">
+              <label>Sheet type
+                <select name="kind">
+                  <option value="character">Character (3 views)</option>
+                  <option value="prop">Prop (3 views)</option>
+                  <option value="location">Location (2 views)</option>
+                </select>
+              </label>
+              <label>Art style
+                <select name="art">
+                  <option value="photoreal">Photoreal</option>
+                  <option value="anime">Anime</option>
+                  <option value="cartoon">Cartoon / cel</option>
+                  <option value="comic">Comic ink</option>
+                  <option value="clay">Clay / stop-motion</option>
+                  <option value="custom">Custom (use text below)</option>
+                </select>
+              </label>
+            </div>
+            <label>Name
+              <input name="name" type="text" required placeholder="Mira Chen" />
+            </label>
+            <label>Description
+              <textarea name="desc" rows="5" required placeholder="Early 30s, compact build, short black hair with a blunt fringe, a small scar through the left eyebrow, warm brown skin, dark eyes. Wears a faded red canvas apron over a cream rolled-sleeve shirt, dark trousers, scuffed brown boots, a thin gold chain."></textarea>
+            </label>
+            <label class="custom-style-field" hidden>Custom style (reused on every sheet in a project)
+              <input name="customStyle" type="text" placeholder="1960s grainy black-and-white TV cartoon, limited palette, thick ink outlines" />
+            </label>
+            <label class="check"><input name="headless" type="checkbox" checked /> Headless front panel (character only). The face is locked in the close-up so it does not drift mid-video.</label>
+            <label class="check"><input name="noText" type="checkbox" checked /> No labels, numbers, logos, or scale markings on the sheet</label>
+            <label class="check"><input name="openFloor" type="checkbox" /> Location: leave a clear open floor in the center for later character placement</label>
+            <div class="form-actions">
+              <button type="submit" class="btn primary">Build sheet prompt</button>
+              <button type="button" class="btn ghost" id="sheet-enhance" hidden>Enhance with API</button>
+            </div>
+          </form>
+          <div class="panel output-wrap">
+            <div class="output-toolbar">
+              <span>Sheet prompt</span>
+              <div>
+                <button type="button" class="btn small" data-copy="out-sheet">Copy</button>
+                <button type="button" class="btn small ghost" data-save="out-sheet">Save to library</button>
+              </div>
+            </div>
+            <pre id="out-sheet" class="output" tabindex="0">Describe a character, prop, or place and click Build sheet prompt.</pre>
+            <p class="hint">After you generate the image in Higgsfield, save it as an Element and tag it (for example @mira_chen) in later video prompts. Do not re-describe the face each time.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FILMMAKER -->
+      <section id="view-filmmaker" class="view">
+        <div class="grid">
+          <form id="form-filmmaker" class="panel form">
+            <label>Idea
+              <textarea name="idea" rows="5" required placeholder="A courier on a cargo bicycle has to get a wedding cake across a flooded downtown street before the ceremony starts. One close call with a bus, one moment of kindness from a shopkeeper, then a clean arrival."></textarea>
+            </label>
+            <div class="row">
+              <label>Genre
+                <select name="genre">
+                  <option>Short drama</option>
+                  <option>Ad / commercial</option>
+                  <option>Cartoon</option>
+                  <option>Anime action</option>
+                  <option>Documentary slice</option>
+                  <option>Product demo</option>
+                  <option>Comedy</option>
+                </select>
+              </label>
+              <label>Runtime (seconds)
+                <select name="runtime">
+                  <option>10</option>
+                  <option selected>15</option>
+                  <option>20</option>
+                  <option>30</option>
+                </select>
+              </label>
+              <label>Shot count
+                <select name="shots">
+                  <option>3</option>
+                  <option selected>5</option>
+                  <option>6</option>
+                  <option>8</option>
+                  <option>10</option>
+                </select>
+              </label>
+            </div>
+            <div class="row">
+              <label>Aspect ratio
+                <select name="aspect">
+                  <option>16:9</option>
+                  <option>21:9</option>
+                  <option>9:16</option>
+                  <option>4:3</option>
+                </select>
+              </label>
+              <label>Model
+                <select name="model">
+                  <option>Seedance 2.5</option>
+                  <option>Cinema Studio</option>
+                  <option>MiniMax H3</option>
+                  <option>Wan 3.0</option>
+                  <option>Kling 3.0</option>
+                </select>
+              </label>
+            </div>
+            <label>Characters / references (optional)
+              <input name="cast" type="text" placeholder="@leo_courier, @cake_box, @flooded_street" />
+            </label>
+            <label>Must-cut moments or lines (optional)
+              <textarea name="beats" rows="2" placeholder='The cake lid rattles. Shopkeeper: "Go left, the underpass is dry."'></textarea>
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn primary">Plan the film</button>
+              <button type="button" class="btn ghost" id="film-enhance" hidden>Enhance with API</button>
+            </div>
+          </form>
+          <div class="panel output-wrap">
+            <div class="output-toolbar">
+              <span>Shot plan</span>
+              <div>
+                <button type="button" class="btn small" data-copy="out-filmmaker">Copy</button>
+                <button type="button" class="btn small ghost" data-save="out-filmmaker">Save to library</button>
+              </div>
+            </div>
+            <pre id="out-filmmaker" class="output" tabindex="0">Describe the film and click Plan the film.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOCTOR -->
+      <section id="view-doctor" class="view">
+        <div class="grid">
+          <form id="form-doctor" class="panel form">
+            <label>What you asked for
+              <textarea name="asked" rows="4" required placeholder="A 10-second shot of two fencers mid-bout, blades engaged, sparking, camera slowly circling."></textarea>
+            </label>
+            <label>What you actually got
+              <textarea name="got" rows="4" required placeholder="The swords disappear after two seconds. Faces look plastic. A random logo appears on a jacket. The camera is a physical object sitting in the corner of the gym."></textarea>
+            </label>
+            <div class="row">
+              <label>Model
+                <select name="model">
+                  <option>Seedance 2.5</option>
+                  <option>Seedance 2.0</option>
+                  <option>Cinema Studio</option>
+                  <option>GPT Image 2</option>
+                  <option>Soul 2.0</option>
+                  <option>Kling 3.0</option>
+                  <option>Other / not sure</option>
+                </select>
+              </label>
+              <label>Had a character/prop sheet?
+                <select name="sheet">
+                  <option value="no">No, text only</option>
+                  <option value="yes">Yes, attached or tagged</option>
+                  <option value="soul">Trained Soul ID</option>
+                </select>
+              </label>
+            </div>
+            <div class="row">
+              <label>Resolution / length
+                <input name="settings" type="text" placeholder="1080p, 10s, audio on" />
+              </label>
+              <label>This was a first try?
+                <select name="firstTry">
+                  <option value="yes">Yes, I went straight to final quality</option>
+                  <option value="draft">I drafted cheaper first</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn primary">Diagnose</button>
+              <button type="button" class="btn ghost" id="doc-enhance" hidden>Enhance with API</button>
+            </div>
+          </form>
+          <div class="panel output-wrap">
+            <div class="output-toolbar">
+              <span>Diagnosis and rewrite</span>
+              <div>
+                <button type="button" class="btn small" data-copy="out-doctor">Copy</button>
+              </div>
+            </div>
+            <pre id="out-doctor" class="output" tabindex="0">Describe the miss and click Diagnose.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIBRARY -->
+      <section id="view-library" class="view">
+        <div class="library-bar">
+          <input id="library-search" type="search" placeholder="Search prompts…" />
+          <div id="library-filters" class="filters"></div>
+        </div>
+        <div id="library-list" class="library-list"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="view">
+        <form id="form-settings" class="panel form narrow">
+          <p class="lede">Template mode always works with no key. If you add an OpenAI-compatible key, each tool can optionally rewrite its draft through that API. The key stays in this browser only.</p>
+          <label>API base URL
+            <input name="baseUrl" type="url" placeholder="https://api.openai.com/v1" />
+          </label>
+          <label>Model
+            <input name="llmModel" type="text" placeholder="gpt-4o-mini" />
+          </label>
+          <label>API key
+            <input name="apiKey" type="password" autocomplete="off" placeholder="sk-…" />
+          </label>
+          <label class="check"><input name="remember" type="checkbox" /> Remember key in this browser (localStorage)</label>
+          <div class="form-actions">
+            <button type="submit" class="btn primary">Save settings</button>
+            <button type="button" class="btn ghost" id="clear-settings">Clear key</button>
+          </div>
+          <p id="settings-status" class="hint"></p>
+          <p class="hint">Some hosts block browser calls with CORS. If Enhance fails, copy the template prompt into Claude or ChatGPT instead. Never paste a key into a chat you do not trust.</p>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="library.js"></script>
+  <script src="templates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
