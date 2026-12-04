@@ -1,57 +1,56 @@
 # Grayplate
 
-A small static web app that helps you write structured prompts for Higgsfield-style image and video work. It runs in the browser. There is no server and no account.
+Grayplate writes structured prompts for Higgsfield and Seedance, and it is the shared pre-generation layer for ad bots. The same core builds prompts for the browser app, the HTTP API, and the MCP server.
 
-This is an original rebuild of the *kinds* of tools in Youri van Hofwegen’s public Higgsfield Bonus Package demos (prompt generator, character sheet maker, shot planner, failure diagnosis, and a prompt library). It does not include his private Prompt Vault, his hidden tool templates, or any leaked files. The starter library is original writing. His published prompts were used only as a style reference while researching, and they are not copied into this app.
+Template mode needs no API key. Characters, props, locations, and brand marks saved in a project carry into the prompt generator and the shot planner, and the three ad bots read that same library.
 
-Research notes live one folder up, in `../research.md`.
+The starter prompts and the playbook are original. Public tutorials were used as a method reference. Their prompt text is not copied into this app.
 
-## What’s in here
+## Run it
 
-- **Prompt Generator** — Plain idea, plus model, style, aspect ratio, duration, optional reference tags and dialogue. Out comes a paste-ready image or video prompt with a style line, shot list or single moment, quoted dialogue, audio, anchor, and negatives.
-- **Sheet Maker** — Character (three views), prop (three views), or location (two views). Optional headless front panel for characters, so the face is locked in the close-up. Reminds you to save the result as a Higgsfield Element and tag it later.
-- **AI Filmmaker** — Idea to a shot plan with a separate prompt per shot, staging notes, and a “draft cheap first” reminder.
-- **Generation Doctor** — You describe what you asked for and what you got. It lists likely causes (identity drift, missing props, plastic skin, unwanted text, baked lighting, credit habits, and similar) and a rewrite.
-- **Prompt Library** — Eighteen original starter prompts, searchable and filterable. Anything you generate can be saved here in this browser (localStorage).
-
-Template mode works with no internet API. In Settings you can optionally add an OpenAI-compatible base URL, model, and API key. Each tool then shows **Enhance with API**, which sends the draft to that API from the browser. The key is stored only if you check “Remember key.” Some API hosts block browser calls with CORS; if Enhance fails, paste the template into Claude or ChatGPT instead.
-
-## How to run it
-
-Any of these:
+You need Node.js 18 or newer. There is no install step.
 
 ```bash
-# From this folder
-python3 -m http.server 8765
+npm start
 ```
 
-Then open http://localhost:8765 in a browser.
+Open http://127.0.0.1:8787
 
-Or open `index.html` directly from disk. Copy and local save still work. A few browsers restrict clipboard access on `file://` pages; if Copy fails, select the prompt and copy it yourself.
+The terminal prints a bot token. Leave that token out of git. Details are in [docs/SETUP.md](docs/SETUP.md).
 
-There is nothing to install and nothing to build.
+```bash
+npm test
+```
 
-## How to use it with Higgsfield
+## What you can do
 
-1. Build the prompt here.
-2. Paste it into the matching Higgsfield tool (image for sheets, video for shot prompts).
-3. Attach or tag character, prop, and location plates in the order the prompt names.
-4. Check the credit cost on Higgsfield’s submit screen. Draft at a cheaper setting, then rerender keepers.
+1. **Sheet Maker** — build a character, prop, location, or brand plate and save it on the project.
+2. **Prompt Generator** — check those plates. The prompt names them in order and locks identity. Ad formats cover UGC selfie, Meta feed (4:5), Reels/Stories (9:16), and square.
+3. **AI Filmmaker** — a shot plan where every shot keeps the same plates, plus chaining and draft-first notes.
+4. **Generation Doctor** — describe a failed render and get a cause and a rewrite.
+5. **Prompt Library** — 66 original prompts. Search, save, and favorite.
+6. **Guides** — the playbook in [docs/playbook.md](docs/playbook.md).
 
-Grayplate does not call Higgsfield for you. Official Higgsfield MCP and an official prompt generator already exist on Higgsfield’s site if you want generation inside Claude or the platform itself.
+Export and import move projects, plates, and saved prompts. Exports do not include API keys or the bot token.
+
+## Bots
+
+Ad Scripter, Meta Ad Desk, and Ad Editor should call Grayplate before Higgsfield or Seedance. Wiring for another repo is in [docs/INTEGRATION.md](docs/INTEGRATION.md).
+
+- HTTP API: `http://127.0.0.1:8787/api/v1`
+- MCP over HTTP: `POST http://127.0.0.1:8787/mcp`
+- MCP over stdio: `npm run start:mcp`
+
+## Deploy
+
+Documented, not set up from this repo: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Files
 
-- `index.html` — shell and forms
-- `styles.css` — layout
-- `templates.js` — offline prompt builders
-- `library.js` — original starter prompts
-- `app.js` — navigation, copy/save, optional API
-
-## Not for GitHub yet
-
-Do not push this until the owner asks. When you do, start a new repo and add a proper license if you want others to use it.
-
-## Research notes
-
-Public-source research used to design these tools is in `docs/research.md`. It is reference material only; the starter prompt library in this app is original.
+- `lib/` — shared prompt core, workspace, HTTP routes, MCP handler
+- `public/` — the browser app
+- `server.js` — one command that serves the app, the API, and MCP HTTP
+- `mcp/stdio.js` — local MCP for agents on this machine
+- `docs/playbook.md` — the guide the bots and the Guides tab read
+- `docs/research.md` — earlier public-source notes
+- `docs/research/transcript-notes.md` — short paraphrases of 17 public videos

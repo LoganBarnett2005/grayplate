@@ -222,3 +222,39 @@ h1 { font-size: 1.7rem; font-weight: 600; margin: 0 0 0.25rem; }
   .grid { grid-template-columns: 1fr; }
   .sidebar-note { display: none; }
 }
+
+/* ---- v2: Guides view ---- */
+.guides { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start; }
+.guides-toc { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+.guides-toc a { color: inherit; opacity: 0.8; text-decoration: none; }
+.guides-toc a:hover { opacity: 1; text-decoration: underline; }
+.guides-body { line-height: 1.55; max-width: 980px; }
+.guides-body .guide { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid rgba(127,127,127,0.25); scroll-margin-top: 12px; }
+.guides-body h3 { margin: 6px 0 8px; }
+.guides-body h4 { margin: 12px 0 4px; }
+.guides-body li { margin: 4px 0; }
+.guides-body a { color: #c9a227; }
+.guide-intro { opacity: 0.85; font-size: 0.92rem; margin-bottom: 12px; }
+.table-wrap { overflow-x: auto; }
+.guides-body table { border-collapse: collapse; width: 100%; font-size: 0.86rem; margin: 8px 0; }
+.guides-body th, .guides-body td { border: 1px solid rgba(127,127,127,0.3); padding: 6px 8px; vertical-align: top; text-align: left; }
+.card .meta a { color: #c9a227; }
+@media (max-width: 860px) { .guides { grid-template-columns: 1fr; } .guides-toc { position: static; } }
+
+.project-label, .project-actions { font-family: "Segoe UI", system-ui, sans-serif; font-size: 0.82rem; color: var(--muted); }
+.project-actions { display: flex; gap: 0.4rem; }
+.steps { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.6rem; }
+.steps li { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0.7rem 0.8rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.steps button { background: transparent; border: 0; color: var(--gold-2); text-align: left; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+.steps span { color: var(--muted); font-size: 0.78rem; font-family: "Segoe UI", system-ui, sans-serif; }
+.banner { font-family: "Segoe UI", system-ui, sans-serif; font-size: 0.85rem; color: var(--muted); background: #2a261f; border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.9rem; }
+.picker-wrap { border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.7rem; margin: 0; }
+.picker-wrap legend { color: var(--muted); font-size: 0.78rem; font-family: "Segoe UI", system-ui, sans-serif; padding: 0 0.3rem; }
+.picker { display: flex; flex-direction: column; gap: 0.35rem; max-height: 11rem; overflow: auto; }
+.picker .check { color: var(--ink); }
+.plate-list { display: flex; flex-direction: column; gap: 0.55rem; }
+.plate-row { display: flex; justify-content: space-between; gap: 0.6rem; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 0.45rem; }
+.plate-row strong { display: block; }
+.badge { font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.45rem; color: var(--gold-2); font-family: "Segoe UI", system-ui, sans-serif; }
+h2 { font-size: 1.05rem; margin: 0 0 0.7rem; font-weight: 600; }
+.panel code, .sidebar-note code, .hint code { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; }

@@ -17,30 +17,70 @@
           <span>Prompt tools for Higgsfield-style workflows</span>
         </div>
       </div>
+      <label class="project-label">Project
+        <select id="project-select"></select>
+      </label>
+      <div class="project-actions">
+        <button type="button" class="btn small" id="project-new">New</button>
+        <button type="button" class="btn small ghost" id="project-rename">Rename</button>
+      </div>
       <nav class="nav">
-        <button type="button" class="nav-btn is-active" data-view="generator">Prompt Generator</button>
+        <button type="button" class="nav-btn is-active" data-view="studio">Project</button>
+        <button type="button" class="nav-btn" data-view="generator">Prompt Generator</button>
         <button type="button" class="nav-btn" data-view="sheet">Sheet Maker</button>
         <button type="button" class="nav-btn" data-view="filmmaker">AI Filmmaker</button>
         <button type="button" class="nav-btn" data-view="doctor">Generation Doctor</button>
         <button type="button" class="nav-btn" data-view="library">Prompt Library</button>
+        <button type="button" class="nav-btn" data-view="guides">Guides</button>
         <button type="button" class="nav-btn" data-view="settings">Settings</button>
       </nav>
-      <p class="sidebar-note">Works entirely in your browser. An API key is optional. Nothing is uploaded unless you turn on Enhance and click generate.</p>
+      <p class="sidebar-note">Template mode needs no key. Characters you save here are shared with the ad bots when you run <code>npm start</code>. An API key stays in this browser.</p>
     </aside>
 
     <main class="main">
       <header class="topbar">
         <div>
-          <h1 id="view-title">Prompt Generator</h1>
-          <p id="view-lede" class="lede">Turn a plain idea into a structured image or video prompt you can paste into Higgsfield.</p>
+          <h1 id="view-title">Project</h1>
+          <p id="view-lede" class="lede">Save plates once, then carry them through prompts, shot plans, and the ad bots.</p>
         </div>
         <div class="top-actions">
           <span id="mode-pill" class="pill">Template mode</span>
         </div>
       </header>
 
+      <section id="view-studio" class="view is-visible">
+        <p id="sync-banner" class="banner"></p>
+        <ol class="steps">
+          <li><button type="button" data-goto="sheet">1. Make plates</button><span>Characters, products, places, brand marks.</span></li>
+          <li><button type="button" data-goto="generator">2. Write the prompt</button><span>Selected plates lock identity and order.</span></li>
+          <li><button type="button" data-goto="filmmaker">3. Plan shots</button><span>Each shot keeps the same tags.</span></li>
+          <li><button type="button" data-goto="doctor">4. Fix a miss</button><span>Diagnose, then rebuild.</span></li>
+          <li><button type="button" data-goto="library">5. Library</button><span>Search, save, and favorite.</span></li>
+        </ol>
+        <div class="grid">
+          <div class="panel">
+            <h2>Plates in this project</h2>
+            <div id="studio-plates" class="plate-list"></div>
+          </div>
+          <div class="panel">
+            <h2>Backup</h2>
+            <p class="hint">Export is a JSON file with projects, plates, and saved prompts. It does not include your API key or the bot token.</p>
+            <div class="form-actions">
+              <button type="button" class="btn primary" id="export-project">Export this project</button>
+              <button type="button" class="btn" id="export-all">Export everything</button>
+              <button type="button" class="btn ghost" id="import-open">Import</button>
+              <input id="import-file" type="file" accept="application/json" hidden />
+            </div>
+            <p id="import-mode-wrap" class="hint" hidden>
+              <button type="button" class="btn small" id="import-merge">Merge into this library</button>
+              <button type="button" class="btn small ghost" id="import-replace">Replace everything</button>
+            </p>
+          </div>
+        </div>
+      </section>
+
       <!-- GENERATOR -->
-      <section id="view-generator" class="view is-visible">
+      <section id="view-generator" class="view">
         <div class="grid">
           <form id="form-generator" class="panel form">
             <label>Idea
@@ -56,14 +96,19 @@
               <label>Model
                 <select name="model">
                   <option>Seedance 2.5</option>
+                  <option>Seedance 2.5 Draft</option>
                   <option>Seedance 2.0</option>
-                  <option>Cinema Studio</option>
+                  <option>Kling 4.0</option>
                   <option>Kling 3.0</option>
+                  <option>Wan 3.0 Prime</option>
                   <option>MiniMax H3</option>
-                  <option>Wan 3.0</option>
-                  <option>GPT Image 2</option>
+                  <option>Cinema Studio</option>
+                  <option>GPT Image 2.6 Sunburst</option>
                   <option>GPT Image 2.5</option>
+                  <option>GPT Image 2</option>
+                  <option>Nano Banana 2.1</option>
                   <option>Nano Banana Pro</option>
+                  <option>Seedream 5.0 Pro</option>
                   <option>Soul 2.0</option>
                   <option>Auto / unspecified</option>
                 </select>
@@ -89,6 +134,17 @@
                   <option>4:3</option>
                   <option>3:4</option>
                   <option>1:1</option>
+                  <option>4:5</option>
+                </select>
+              </label>
+              <label>Ad format
+                <select name="adFormat">
+                  <option value="">None</option>
+                  <option value="ugc-selfie">UGC selfie (9:16)</option>
+                  <option value="meta-feed">Meta feed (4:5)</option>
+                  <option value="meta-reels">Meta Reels / Stories (9:16)</option>
+                  <option value="meta-square">Meta square (1:1)</option>
+                  <option value="meta-feed-still">Meta feed still</option>
                 </select>
               </label>
               <label>Duration (video)
@@ -104,14 +160,25 @@
                 </select>
               </label>
             </div>
-            <label>Reference tags (optional)
-              <input name="refs" type="text" placeholder="@mira_florist, @shop_interior, @paper_lantern" />
+            <p id="ad-hint" class="hint" hidden></p>
+            <fieldset class="picker-wrap">
+              <legend>Plates from this project</legend>
+              <div id="gen-plates" class="picker"></div>
+            </fieldset>
+            <label>Extra reference tags (optional)
+              <input name="refs" type="text" placeholder="@extra_prop" />
             </label>
             <label>Dialogue (optional, one line per speaker)
               <textarea name="dialogue" rows="3" placeholder='Mira: "Leave it. Someone might still need the light."'></textarea>
             </label>
             <label>Must keep / must avoid (optional)
               <input name="constraints" type="text" placeholder="Keep the red apron. No on-screen text. No extra customers." />
+            </label>
+            <label>World rules (optional)
+              <input name="rules" type="text" placeholder="Every car hovers; time is frozen for everyone except the thief." />
+            </label>
+            <label>First frame (optional, video)
+              <input name="firstFrame" type="text" placeholder="She is already mid-sprint, package under one arm, rain-slick street." />
             </label>
             <div class="form-actions">
               <button type="submit" class="btn primary">Build prompt</button>
@@ -141,6 +208,7 @@
                   <option value="character">Character (3 views)</option>
                   <option value="prop">Prop (3 views)</option>
                   <option value="location">Location (2 views)</option>
+                  <option value="brand">Brand mark</option>
                 </select>
               </label>
               <label>Art style
@@ -166,8 +234,16 @@
             <label class="check"><input name="headless" type="checkbox" checked /> Headless front panel (character only). The face is locked in the close-up so it does not drift mid-video.</label>
             <label class="check"><input name="noText" type="checkbox" checked /> No labels, numbers, logos, or scale markings on the sheet</label>
             <label class="check"><input name="openFloor" type="checkbox" /> Location: leave a clear open floor in the center for later character placement</label>
+            <label>Product states (prop)
+              <input name="states" type="text" placeholder="lid off, pouring, in a hand" />
+            </label>
+            <label>Exact spelling (prop or brand)
+              <input name="spelling" type="text" placeholder="L I N D E N" />
+            </label>
+            <input type="hidden" name="plateId" value="" />
             <div class="form-actions">
               <button type="submit" class="btn primary">Build sheet prompt</button>
+              <button type="button" class="btn" id="sheet-save">Save plate to project</button>
               <button type="button" class="btn ghost" id="sheet-enhance" hidden>Enhance with API</button>
             </div>
           </form>
@@ -228,21 +304,30 @@
                   <option>16:9</option>
                   <option>21:9</option>
                   <option>9:16</option>
+                  <option>4:5</option>
+                  <option>1:1</option>
                   <option>4:3</option>
                 </select>
               </label>
               <label>Model
                 <select name="model">
                   <option>Seedance 2.5</option>
-                  <option>Cinema Studio</option>
-                  <option>MiniMax H3</option>
-                  <option>Wan 3.0</option>
+                  <option>Seedance 2.5 Draft</option>
+                  <option>Seedance 2.0</option>
+                  <option>Kling 4.0</option>
                   <option>Kling 3.0</option>
+                  <option>Wan 3.0 Prime</option>
+                  <option>MiniMax H3</option>
+                  <option>Cinema Studio</option>
                 </select>
               </label>
             </div>
-            <label>Characters / references (optional)
-              <input name="cast" type="text" placeholder="@leo_courier, @cake_box, @flooded_street" />
+            <fieldset class="picker-wrap">
+              <legend>Plates in this film</legend>
+              <div id="film-plates" class="picker"></div>
+            </fieldset>
+            <label>Extra reference tags (optional)
+              <input name="cast" type="text" placeholder="@extra_prop" />
             </label>
             <label>Must-cut moments or lines (optional)
               <textarea name="beats" rows="2" placeholder='The cake lid rattles. Shopkeeper: "Go left, the underpass is dry."'></textarea>
@@ -279,11 +364,20 @@
               <label>Model
                 <select name="model">
                   <option>Seedance 2.5</option>
+                  <option>Seedance 2.5 Draft</option>
                   <option>Seedance 2.0</option>
-                  <option>Cinema Studio</option>
-                  <option>GPT Image 2</option>
-                  <option>Soul 2.0</option>
+                  <option>Kling 4.0</option>
                   <option>Kling 3.0</option>
+                  <option>Wan 3.0 Prime</option>
+                  <option>MiniMax H3</option>
+                  <option>Cinema Studio</option>
+                  <option>GPT Image 2.6 Sunburst</option>
+                  <option>GPT Image 2.5</option>
+                  <option>GPT Image 2</option>
+                  <option>Nano Banana 2.1</option>
+                  <option>Nano Banana Pro</option>
+                  <option>Seedream 5.0 Pro</option>
+                  <option>Soul 2.0</option>
                   <option>Other / not sure</option>
                 </select>
               </label>
@@ -316,6 +410,7 @@
               <span>Diagnosis and rewrite</span>
               <div>
                 <button type="button" class="btn small" data-copy="out-doctor">Copy</button>
+                <button type="button" class="btn small ghost" data-save="out-doctor">Save to library</button>
               </div>
             </div>
             <pre id="out-doctor" class="output" tabindex="0">Describe the miss and click Diagnose.</pre>
@@ -333,9 +428,16 @@
       </section>
 
       <!-- SETTINGS -->
+      <section id="view-guides" class="view">
+        <div class="guides">
+          <nav id="guides-toc" class="guides-toc panel" aria-label="Guide sections"></nav>
+          <article id="guides-body" class="guides-body panel"></article>
+        </div>
+      </section>
+
       <section id="view-settings" class="view">
         <form id="form-settings" class="panel form narrow">
-          <p class="lede">Template mode always works with no key. If you add an OpenAI-compatible key, each tool can optionally rewrite its draft through that API. The key stays in this browser only.</p>
+          <p class="lede">Template mode always works with no key. If you add an OpenAI-compatible key, each tool can rewrite its draft. The browser sends the key only to this app’s proxy, which forwards it and does not store it.</p>
           <label>API base URL
             <input name="baseUrl" type="url" placeholder="https://api.openai.com/v1" />
           </label>
@@ -351,7 +453,7 @@
             <button type="button" class="btn ghost" id="clear-settings">Clear key</button>
           </div>
           <p id="settings-status" class="hint"></p>
-          <p class="hint">Some hosts block browser calls with CORS. If Enhance fails, copy the template prompt into Claude or ChatGPT instead. Never paste a key into a chat you do not trust.</p>
+          <p class="hint">Run <code>npm start</code> and open this page from that address so Enhance avoids CORS. The bot token is printed in the terminal. Never commit a key or that token.</p>
         </form>
       </section>
     </main>
@@ -359,8 +461,6 @@
 
   <div id="toast" class="toast" hidden></div>
 
-  <script src="library.js"></script>
-  <script src="templates.js"></script>
-  <script src="app.js"></script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>
